@@ -5,6 +5,10 @@ import { getCookie } from 'cookies-next';
 
 const INTERACTION_EVENTS = ['pointerdown', 'touchstart', 'wheel', 'keydown'] as const;
 
+// 처음 1분은 짧게, 이후에는 1분마다 중간 기록을 보낸다.
+const PROGRESS_SECONDS = [5, 15, 30];
+const PROGRESS_INTERVAL = 60;
+
 // 화면에 보이지 않으며, 체류 시간과 본 구간을 접근 로그에 남긴다.
 export const VisitTracker = () => {
   useEffect(() => {
@@ -46,6 +50,10 @@ export const VisitTracker = () => {
       if (section) {
         sections[section] = (sections[section] ?? 0) + 1;
       }
+      // iOS에서는 탭을 바로 닫으면 이탈 이벤트가 오지 않을 수 있어 중간에도 보낸다.
+      if (PROGRESS_SECONDS.includes(visibleSeconds) || visibleSeconds % PROGRESS_INTERVAL === 0) {
+        send();
+      }
     }, 1000);
 
     const handleInteraction = () => {
@@ -63,11 +71,13 @@ export const VisitTracker = () => {
       window.addEventListener(name, handleInteraction, { passive: true })
     );
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', send);
 
     return () => {
       clearInterval(timer);
       INTERACTION_EVENTS.forEach((name) => window.removeEventListener(name, handleInteraction));
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', send);
     };
   }, []);
 
