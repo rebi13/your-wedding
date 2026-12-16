@@ -28,7 +28,11 @@ export const CountDown = () => {
     rootMargin: '600px 0px', // 🔥 미리 감지
   });
 
-  return <section ref={ref}>{inView && <CountDownSection />}</section>;
+  return (
+    <section ref={ref} data-log-section="CountDown">
+      {inView && <CountDownSection />}
+    </section>
+  );
 };
 
 export const Family = () => {
@@ -38,7 +42,11 @@ export const Family = () => {
     rootMargin: '600px 0px', // 🔥 미리 감지
   });
 
-  return <section ref={ref}>{inView && <FamilySection />}</section>;
+  return (
+    <section ref={ref} data-log-section="Family">
+      {inView && <FamilySection />}
+    </section>
+  );
 };
 
 export const Gallery = () => {
@@ -49,7 +57,7 @@ export const Gallery = () => {
   });
 
   return (
-    <section ref={ref}>
+    <section ref={ref} data-log-section="Gallery">
       <FramerMotionWrapper preload inView={inView}>
         <GallerySection />
       </FramerMotionWrapper>
@@ -64,7 +72,11 @@ export const GiftAccount = () => {
     rootMargin: '600px 0px', // 🔥 미리 감지
   });
 
-  return <section ref={ref}>{inView && <GiftAccountSection />}</section>;
+  return (
+    <section ref={ref} data-log-section="GiftAccount">
+      {inView && <GiftAccountSection />}
+    </section>
+  );
 };
 
 export const GuestBooks = () => {
@@ -75,7 +87,7 @@ export const GuestBooks = () => {
   });
 
   return (
-    <section ref={ref}>
+    <section ref={ref} data-log-section="GuestBooks">
       <FramerMotionWrapper preload inView={inView}>
         <GuestBooksSection />
       </FramerMotionWrapper>
@@ -90,7 +102,11 @@ export const Contact = () => {
     rootMargin: '600px 0px', // 🔥 미리 감지
   });
 
-  return <section ref={ref}>{inView && <ContactSection />}</section>;
+  return (
+    <section ref={ref} data-log-section="Contact">
+      {inView && <ContactSection />}
+    </section>
+  );
 };
 
 export const Footer = ({ thumbImageUrl }: FooterProps) => {
@@ -100,5 +116,9 @@ export const Footer = ({ thumbImageUrl }: FooterProps) => {
     rootMargin: '600px 0px', // 🔥 미리 감지
   });
 
-  return <section ref={ref}>{inView && <FooterSection thumbImageUrl={thumbImageUrl} />}</section>;
+  return (
+    <section ref={ref} data-log-section="Footer">
+      {inView && <FooterSection thumbImageUrl={thumbImageUrl} />}
+    </section>
+  );
 };

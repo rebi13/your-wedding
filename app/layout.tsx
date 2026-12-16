@@ -9,11 +9,13 @@ import { Metadata } from 'next';
 import Script from 'next/script';
 import { ColorSchemeScript, mantineHtmlProps } from '@mantine/core';
 import Template from '@/app/template'; // Import 방식 변경
+import { VisitTracker } from '@/components/VisitTracker';
 import { GyeonggiCheonnyeon } from '@/fonts/gyeonggiFont';
 
 export const metadata: Metadata = {
   title: process.env.NEXT_TITLE,
   description: process.env.NEXT_OG_DESC,
+  robots: { index: false, follow: false }, // 개인 청첩장이므로 검색 결과에 노출하지 않는다.
   icons: {
     icon: '/favicon.svg',
   },
@@ -63,6 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           src={`https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${process.env.NEXT_MAP_CLIENT_ID}`}
         />
         <Script strategy="afterInteractive" src="https://developers.kakao.com/sdk/js/kakao.js" />
+        <VisitTracker />
         <Template>{children}</Template>
       </body>
     </html>
