@@ -19,7 +19,7 @@ export const PasswordForm = ({ id }: PasswordFormProps) => {
 
   const { closeModal } = useModal();
   // ✅ 별도 훅으로 분리된 usePasswordMatch 사용 (Hook 규칙 준수)
-  const { mutate, data, isSuccess } = usePasswordMatch();
+  const { mutate, data, isSuccess, variables } = usePasswordMatch();
 
   const onSubmit = () => {
     mutate({ id, password: form.values.password });
@@ -28,9 +28,9 @@ export const PasswordForm = ({ id }: PasswordFormProps) => {
   // ✅ 비동기 처리 결과에 따라 팝업 닫기
   useEffect(() => {
     if (isSuccess && !!data) {
-      closeModal(id);
+      closeModal(variables.password); // 수정·삭제 요청 때 서버가 다시 확인한다.
     }
-  }, [isSuccess, data, closeModal, id]);
+  }, [isSuccess, data, closeModal, variables]);
 
   return (
     <Flex w="80vw" direction="column" gap="sm">

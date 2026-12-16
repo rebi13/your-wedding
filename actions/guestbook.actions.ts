@@ -38,6 +38,14 @@ const validateGuestBookInput = (name: string, content: string, password: string)
   }
 };
 
+// 비밀번호 해시가 브라우저로 나가지 않도록 응답에 쓸 컬럼을 명시한다.
+const PUBLIC_COLUMNS = 'id, name, content, created_at, updated_at';
+
+export type GuestBookDto = Omit<
+  Database['public']['Tables']['GuestBook']['Row'],
+  'password' | 'deleted_YN'
+>;
+
 // GuestBook List 가져오기
 export const getGuestBookList = async ({ pageParam = 0 }) => {
   const limit = 3; // 한 번에 가져올 데이터 개수
@@ -48,7 +56,7 @@ export const getGuestBookList = async ({ pageParam = 0 }) => {
   // ✅ 전체 개수 가져오기
   const { data, error, count } = await supabase
     .from('GuestBook')
-    .select('*', { head: false, count: 'exact' }) // ✅ 전체 개수 계산
+    .select(PUBLIC_COLUMNS, { head: false, count: 'exact' }) // ✅ 전체 개수 계산
     .eq('deleted_YN', false)
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1);
@@ -74,7 +82,7 @@ export const getGuestBookById = async (id: number) => {
 
   const { data, error } = await supabase
     .from('GuestBook')
-    .select('*')
+    .select(PUBLIC_COLUMNS)
     .eq('id', id)
     .is('deleted_YN', false)
     .maybeSingle(); // ✅ 데이터가 없을 경우 null 반환
@@ -103,7 +111,7 @@ export const createGuestBook = async ({ name, content, password }: GuestBookInse
       content: content.trim(),
       password: await hashPassword(password),
     })
-    .select();
+    .select(PUBLIC_COLUMNS);
 
   return result.data;
 };
@@ -113,7 +121,12 @@ export const checkGuestBookPassword = async (id: number, password: string) => {
   const supabase = await createServerSideClient();
 
   // 1. 저장된 해시된 비밀번호 조회
-  const { data, error } = await supabase.from('GuestBook').select('password').eq('id', id).single(); // 단일 레코드 조회
+  const { data, error } = await supabase
+    .from('GuestBook')
+    .select('password')
+    .eq('id', id)
+    .eq('deleted_YN', false)
+    .single(); // 단일 레코드 조회
 
   if (error || !data) {
     return false; // ID가 없거나 오류 발생 시
@@ -126,12 +139,20 @@ export const checkGuestBookPassword = async (id: number, password: string) => {
   return isMatch;
 };
 
-// GuestBook 수정하기
+// Server Action은 화면을 거치지 않고 직접 호출할 수 있어, 변경하는 함수마다 비밀번호를 확인한다.
+const assertGuestBookPassword = async (id: number, password: string) => {
+  if (!(await checkGuestBookPassword(id, password))) {
+    throw new Error('비밀번호가 일치하지 않습니다.');
+  }
+};
+
+// GuestBook 수정하기 (password는 새로 저장할 비밀번호)
 export const updateGuestBook = async (
   id: number,
   name: string,
   content: string,
-  password: string
+  password: string,
+  currentPassword: string
 ) => {
   // ✅ 서버 측 입력값 검증
   validateGuestBookInput(name, content, password);
@@ -139,6 +160,8 @@ export const updateGuestBook = async (
   if (!id || id <= 0) {
     throw new Error('유효하지 않은 방명록 ID입니다.');
   }
+
+  await assertGuestBookPassword(id, currentPassword);
 
   const supabase = await createServerSideClient();
 
@@ -152,14 +175,20 @@ export const updateGuestBook = async (
       updated_at: new Date().toISOString(),
     })
     .eq('id', id)
-    .select('*')
+    .select(PUBLIC_COLUMNS)
     .single();
+
+  if (result.error) {
+    throw result.error;
+  }
 
   return result.data;
 };
 
 // GuestBook Soft 삭제
-export const deleteGuestBookSoft = async (id: number) => {
+export const deleteGuestBookSoft = async (id: number, password: string) => {
+  await assertGuestBookPassword(id, password);
+
   const supabase = await createServerSideClient();
   const result = await supabase
     .from('GuestBook')
@@ -168,7 +197,11 @@ export const deleteGuestBookSoft = async (id: number) => {
       deleted_YN: true,
     })
     .eq('id', id)
-    .select();
+    .select(PUBLIC_COLUMNS);
+
+  if (result.error) {
+    throw result.error;
+  }
 
   return result.data;
 };

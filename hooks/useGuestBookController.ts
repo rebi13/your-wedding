@@ -6,10 +6,10 @@ import {
   getGuestBookById,
   getGuestBookList,
   updateGuestBook,
+  type GuestBookDto,
 } from '@/actions/guestbook.actions';
-import { Database } from '@/types/supabase';
 
-export type GuestBookDto = Database['public']['Tables']['GuestBook']['Row'];
+export type { GuestBookDto };
 
 // ✅ 단일 방명록 조회 훅 (별도 분리하여 Hook 규칙 준수)
 export const useGuestBook = (id: number) => {
@@ -64,12 +64,14 @@ const useGuestBookController = () => {
       name,
       content,
       password,
+      currentPassword,
     }: {
       id: number;
       name: string;
       content: string;
       password: string;
-    }) => updateGuestBook(id, name, content, password),
+      currentPassword: string;
+    }) => updateGuestBook(id, name, content, password, currentPassword),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['guestBookList'] }); // 전체 목록 갱신
       queryClient.invalidateQueries({ queryKey: ['guestBook', variables.id] }); // 수정된 항목만 갱신
@@ -78,8 +80,9 @@ const useGuestBookController = () => {
 
   // ✅ 방명록 삭제 (Soft Delete)
   const { mutate: deleteGuestBookMutation, isPending: isDeletingGuestBook } = useMutation({
-    mutationFn: (id: number) => deleteGuestBookSoft(id),
-    onSuccess: (_, id) => {
+    mutationFn: ({ id, password }: { id: number; password: string }) =>
+      deleteGuestBookSoft(id, password),
+    onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: ['guestBookList'] }); // 리스트 자동 갱신
       queryClient.invalidateQueries({ queryKey: ['guestBook', id] }); // 개별 항목 무효화
     },
