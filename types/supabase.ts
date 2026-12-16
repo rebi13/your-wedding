@@ -8,6 +8,81 @@ export type Database = {
   };
   public: {
     Tables: {
+      AccessLog: {
+        Row: {
+          accept_language: string | null;
+          city: string | null;
+          client_seen_at: string | null;
+          country: string | null;
+          created_at: string;
+          interacted: boolean | null;
+          ip: string | null;
+          language: string | null;
+          method: string | null;
+          path: string | null;
+          referer: string | null;
+          region: string | null;
+          screen: string | null;
+          search: string | null;
+          sections: Json | null;
+          timezone: string | null;
+          touch_points: number | null;
+          user_agent: string | null;
+          visible_seconds: number | null;
+          visit_id: string;
+          visitor_id: string | null;
+          webdriver: boolean | null;
+        };
+        Insert: {
+          accept_language?: string | null;
+          city?: string | null;
+          client_seen_at?: string | null;
+          country?: string | null;
+          created_at?: string;
+          interacted?: boolean | null;
+          ip?: string | null;
+          language?: string | null;
+          method?: string | null;
+          path?: string | null;
+          referer?: string | null;
+          region?: string | null;
+          screen?: string | null;
+          search?: string | null;
+          sections?: Json | null;
+          timezone?: string | null;
+          touch_points?: number | null;
+          user_agent?: string | null;
+          visible_seconds?: number | null;
+          visit_id: string;
+          visitor_id?: string | null;
+          webdriver?: boolean | null;
+        };
+        Update: {
+          accept_language?: string | null;
+          city?: string | null;
+          client_seen_at?: string | null;
+          country?: string | null;
+          created_at?: string;
+          interacted?: boolean | null;
+          ip?: string | null;
+          language?: string | null;
+          method?: string | null;
+          path?: string | null;
+          referer?: string | null;
+          region?: string | null;
+          screen?: string | null;
+          search?: string | null;
+          sections?: Json | null;
+          timezone?: string | null;
+          touch_points?: number | null;
+          user_agent?: string | null;
+          visible_seconds?: number | null;
+          visit_id?: string;
+          visitor_id?: string | null;
+          webdriver?: boolean | null;
+        };
+        Relationships: [];
+      };
       GuestBook: {
         Row: {
           content: string;

@@ -139,10 +139,11 @@ describe('useGuestBookController', () => {
         name: '수정자',
         content: '수정된 내용',
         password: 'pw',
+        currentPassword: 'old',
       })
     );
 
-    expect(actions.updateGuestBook).toHaveBeenCalled();
+    expect(actions.updateGuestBook).toHaveBeenCalledWith(1, '수정자', '수정된 내용', 'pw', 'old');
   });
 
   it('방명록 삭제 성공', async () => {
@@ -151,9 +152,9 @@ describe('useGuestBookController', () => {
     const wrapper = createWrapper();
     const { result } = renderHook(() => useGuestBookController(), { wrapper });
 
-    await act(() => result.current.deleteGuestBook(1));
+    await act(() => result.current.deleteGuestBook({ id: 1, password: 'pw' }));
 
-    expect(actions.deleteGuestBookSoft).toHaveBeenCalled();
+    expect(actions.deleteGuestBookSoft).toHaveBeenCalledWith(1, 'pw');
   });
 
   it('비밀번호 확인 성공', async () => {

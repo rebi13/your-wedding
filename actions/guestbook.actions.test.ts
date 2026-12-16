@@ -22,6 +22,7 @@ describe('GuestBook Actions', () => {
   let mockQueryBuilder: any;
 
   beforeEach(() => {
+    (compareHashPassword as jest.Mock).mockResolvedValue(true);
     const mockChainedBuilder = {
       eq: jest.fn().mockReturnThis(),
       is: jest.fn().mockReturnThis(),
@@ -112,7 +113,7 @@ describe('GuestBook Actions', () => {
   });
 
   test('updateGuestBook should update an existing guestbook entry with hashed password', async () => {
-    const result = await updateGuestBook(1, 'John Updated', 'Hello Updated', '5678');
+    const result = await updateGuestBook(1, 'John Updated', 'Hello Updated', '5678', '1234');
     expect(hashPassword).toHaveBeenCalledWith('5678');
     expect(result).toEqual({
       id: 1,
@@ -131,7 +132,25 @@ describe('GuestBook Actions', () => {
       }),
     });
 
-    const result = await deleteGuestBookSoft(1);
+    const result = await deleteGuestBookSoft(1, '1234');
     expect(result).toEqual({ id: 1, deleted_YN: true });
+  });
+
+  test('비밀번호가 틀리면 수정과 삭제를 거부한다', async () => {
+    (compareHashPassword as jest.Mock).mockResolvedValue(false);
+
+    await expect(updateGuestBook(1, 'John', 'Hello', '5678', 'wrong')).rejects.toThrow('비밀번호');
+    await expect(deleteGuestBookSoft(1, 'wrong')).rejects.toThrow('비밀번호');
+    expect(mockQueryBuilder.update).not.toHaveBeenCalled();
+  });
+
+  test('조회 응답에 비밀번호 컬럼을 요청하지 않는다', async () => {
+    await getGuestBookList({ pageParam: 0 });
+    await getGuestBookById(1);
+
+    expect(mockQueryBuilder.select).toHaveBeenCalledTimes(2);
+    mockQueryBuilder.select.mock.calls.forEach(([columns]: [string]) => {
+      expect(columns).not.toMatch(/\*|password/);
+    });
   });
 });

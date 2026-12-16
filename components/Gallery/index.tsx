@@ -2,11 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
-import {
-  IconArrowDown,
-  IconChevronLeft,
-  IconChevronRight,
-} from '@tabler/icons-react';
+import { IconArrowDown, IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import { Carousel } from '@mantine/carousel';
 import { Button, Flex, Modal, SimpleGrid, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';

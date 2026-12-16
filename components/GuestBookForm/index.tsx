@@ -9,9 +9,10 @@ import { useModal } from '@/hooks/useModal';
 
 interface GuestBookFormProps {
   id?: number;
+  currentPassword?: string; // 수정할 때 PasswordForm에서 확인한 비밀번호
 }
 
-export const GuestBookForm = ({ id }: GuestBookFormProps) => {
+export const GuestBookForm = ({ id, currentPassword = '' }: GuestBookFormProps) => {
   const { closeModal } = useModal();
   const { createGuestBook, updateGuestBook } = useGuestBookController();
 
@@ -87,20 +88,30 @@ export const GuestBookForm = ({ id }: GuestBookFormProps) => {
     closeModal(form.values);
   };
 
-  const handleUpdateGuestBook = async () => {
+  const handleUpdateGuestBook = () => {
     if (!validation()) {
       return;
     }
 
-    await updateGuestBook({ id: id!, ...form.values });
-
-    notifications.show({
-      title: '방명록 작성 완료',
-      message: '따뜻한 마음이 수정되었습니다.',
-      color: 'blue',
-    });
-
-    closeModal(form.values);
+    updateGuestBook(
+      { id: id!, ...form.values, currentPassword },
+      {
+        onSuccess: () => {
+          notifications.show({
+            title: '방명록 수정 완료',
+            message: '따뜻한 마음이 수정되었습니다.',
+            color: 'blue',
+          });
+          closeModal(form.values);
+        },
+        onError: () =>
+          notifications.show({
+            title: '방명록 수정 실패',
+            message: '잠시 후 다시 시도해 주세요.',
+            color: 'yellow',
+          }),
+      }
+    );
   };
 
   return (

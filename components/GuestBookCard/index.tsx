@@ -50,9 +50,14 @@ export const GuestBookCard = ({ guestBook }: GuestBookCardProps) => {
                   null,
                   '방명록 작성 시 입력했던 비밀번호 입력',
                   false
-                ).then((result) => {
-                  if (result) {
-                    openModal(<GuestBookForm id={id} />, null, '방명록 수정', false);
+                ).then((password) => {
+                  if (typeof password === 'string') {
+                    openModal(
+                      <GuestBookForm id={id} currentPassword={password} />,
+                      null,
+                      '방명록 수정',
+                      false
+                    );
                   }
                 });
               }}
@@ -67,18 +72,29 @@ export const GuestBookCard = ({ guestBook }: GuestBookCardProps) => {
                   null,
                   '방명록 작성 시 입력했던 비밀번호 입력',
                   false
-                ).then((result) => {
-                  if (result) {
+                ).then((password) => {
+                  if (typeof password === 'string') {
                     openModal(
                       <Confirm
                         message="정말로 방명록을 삭제하시겠어요?"
                         yesCallback={() => {
-                          deleteGuestBook(id);
-                          notifications.show({
-                            title: '방명록 삭제 완료',
-                            message: '방명록이 삭제되었습니다.',
-                            color: 'red',
-                          });
+                          deleteGuestBook(
+                            { id, password },
+                            {
+                              onSuccess: () =>
+                                notifications.show({
+                                  title: '방명록 삭제 완료',
+                                  message: '방명록이 삭제되었습니다.',
+                                  color: 'red',
+                                }),
+                              onError: () =>
+                                notifications.show({
+                                  title: '방명록 삭제 실패',
+                                  message: '잠시 후 다시 시도해 주세요.',
+                                  color: 'yellow',
+                                }),
+                            }
+                          );
                         }}
                         noCallback={() => {}}
                         commonCallback={() => {
