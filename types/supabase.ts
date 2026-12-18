@@ -133,7 +133,35 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      AccessLogReport: {
+        Row: {
+          accept_language: string | null;
+          city: string | null;
+          client_seen_at: string | null;
+          country: string | null;
+          created_at: string | null;
+          interacted: boolean | null;
+          ip: string | null;
+          language: string | null;
+          method: string | null;
+          path: string | null;
+          referer: string | null;
+          region: string | null;
+          screen: string | null;
+          search: string | null;
+          sections: Json | null;
+          timezone: string | null;
+          touch_points: number | null;
+          user_agent: string | null;
+          visible_seconds: number | null;
+          visit_id: string | null;
+          visited_at_kst: string | null;
+          visitor_id: string | null;
+          visitor_type: string | null;
+          webdriver: boolean | null;
+        };
+        Relationships: [];
+      };
     };
     Functions: {
       [_ in never]: never;

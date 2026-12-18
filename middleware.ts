@@ -18,6 +18,10 @@ export function middleware(req: NextRequest, event: NextFetchEvent) {
   }
 
   const { headers, nextUrl } = req;
+  // 관리자 페이지는 조사 대상이 아니다.
+  if (nextUrl.pathname === '/admin' || nextUrl.pathname.startsWith('/admin/')) {
+    return res;
+  }
   const header = (name: string) => headers.get(name)?.slice(0, 1000) ?? null;
 
   const savedVisitorId = req.cookies.get(VISITOR_COOKIE)?.value;
