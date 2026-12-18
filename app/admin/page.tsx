@@ -30,6 +30,7 @@ export default async function AdminPage({ searchParams }: Props) {
       truncated={truncated}
       // 청첩장을 연 적이 있는 기기면 이 쿠키로 자기 방문을 구분한다.
       myVisitorId={cookieStore.get(VISITOR_COOKIE)?.value ?? null}
+      loadedAt={Date.now()}
     />
   );
 }
