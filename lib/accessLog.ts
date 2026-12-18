@@ -31,3 +31,29 @@ export const saveAccessLog = async (log: AccessLogInsert) => {
     console.error('Error saving access log:', error);
   }
 };
+
+const REPORT_LIMIT = 5000;
+
+// 관리자 페이지용. 최근 접근부터 가져온다.
+export const fetchAccessLogReport = async (days: number) => {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !key) {
+    throw new Error('SUPABASE_SECRET_KEY가 설정되지 않았습니다.');
+  }
+
+  const supabase = createClient<Database>(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+  const { data, error } = await supabase
+    .from('AccessLogReport')
+    .select('*')
+    .gte('created_at', since)
+    .order('created_at', { ascending: false })
+    .limit(REPORT_LIMIT);
+  if (error) {
+    throw new Error(`접근 로그를 불러오지 못했습니다: ${error.message}`);
+  }
+  return { rows: data, truncated: data.length === REPORT_LIMIT };
+};
