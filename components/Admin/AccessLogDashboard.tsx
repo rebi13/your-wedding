@@ -25,11 +25,14 @@ import {
 import { logoutAdmin } from '@/actions/admin.actions';
 import {
   AccessLogReportRow,
+  findQuietPeriods,
   findRepeatVisitors,
   getKnownSource,
   REPORT_DAYS,
   ReportDays,
+  summarizeAccessLog,
 } from '@/lib/accessLogReport';
+import { AccessLogSummary } from './AccessLogSummary';
 
 const PAGE_SIZE = 100;
 
@@ -52,9 +55,10 @@ type Props = {
   days: ReportDays;
   truncated: boolean;
   myVisitorId: string | null;
+  loadedAt: number;
 };
 
-export const AccessLogDashboard = ({ rows, days, truncated, myVisitorId }: Props) => {
+export const AccessLogDashboard = ({ rows, days, truncated, myVisitorId, loadedAt }: Props) => {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [hideKnown, setHideKnown] = useState(true);
@@ -95,6 +99,10 @@ export const AccessLogDashboard = ({ rows, days, truncated, myVisitorId }: Props
     () => new Set(filteredRows.map((row) => row.ip).filter(Boolean)).size,
     [filteredRows]
   );
+  const summary = useMemo(() => summarizeAccessLog(baseRows, myVisitorId), [baseRows, myVisitorId]);
+  // DB가 쉰 시간을 보려는 것이므로 숨긴 접근까지 모두 센다.
+  const quiet = useMemo(() => findQuietPeriods(rows, loadedAt), [rows, loadedAt]);
+  const periodLabel = days === 1 ? '24시간' : `${days}일`;
   const humanCount = filteredRows.filter((row) => row.visitor_type === '사람 가능성 높음').length;
   const shownRows = filteredRows.slice(0, visibleCount);
 
@@ -161,6 +169,13 @@ export const AccessLogDashboard = ({ rows, days, truncated, myVisitorId }: Props
             onChange={(event) => setHideMine(event.currentTarget.checked)}
           />
         </Group>
+
+        <AccessLogSummary
+          summary={summary}
+          quiet={quiet}
+          periodLabel={periodLabel}
+          hasMyDevice={myVisitorId !== null}
+        />
 
         {truncated && (
           <Alert color="yellow" variant="light">
